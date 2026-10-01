@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import GamePage from './GamePage'
+import AuthPage from './AuthPage'
+import SobrePage from './SobrePage'
+import Header from './Header'
 
 // Educational floating icons as SVG strings
 const EDU_ICONS = [
@@ -53,12 +56,12 @@ export default function App() {
   const icons = useFloatingIcons(24)
   const [menuOpen, setMenuOpen] = useState(false)
   const [visible, setVisible] = useState(false)
-  const [page, setPage] = useState<'home' | 'game'>('home')
+  const [page, setPage] = useState<'home' | 'game' | 'login' | 'cadastro' | 'sobre'>('home')
   const [hiding, setHiding] = useState(false)
   const [pageKey, setPageKey] = useState(0)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  const navigateTo = useCallback((target: 'home' | 'game') => {
+  const navigateTo = useCallback((target: 'home' | 'game' | 'login' | 'cadastro' | 'sobre') => {
     setHiding(true)
     setTimeout(() => {
       setPage(target)
@@ -154,10 +157,23 @@ export default function App() {
         animation: hiding ? 'none' : 'pageEnter 0.45s cubic-bezier(0.22,1,0.36,1)',
       }}
     >
+    <Header
+      onHome={() => navigateTo('home')}
+      onLogin={() => navigateTo('login')}
+      onCadastro={() => navigateTo('cadastro')}
+      showBack={page === 'login' || page === 'cadastro' || page === 'sobre'}
+      onBack={() => navigateTo('home')}
+    />
     {page === 'game' ? (
       <GamePage onBack={() => navigateTo('home')} />
+    ) : page === 'login' ? (
+      <AuthPage initialTab="login" onBack={() => navigateTo('home')} />
+    ) : page === 'cadastro' ? (
+      <AuthPage initialTab="cadastro" onBack={() => navigateTo('home')} />
+    ) : page === 'sobre' ? (
+      <SobrePage onBack={() => navigateTo('home')} />
     ) : (
-    <div className="relative w-full min-h-screen overflow-hidden" style={{ backgroundColor: '#edf7ff' }}>
+    <div className="relative w-full min-h-screen overflow-hidden" style={{ backgroundColor: '#edf7ff', paddingTop: 56 }}>
       {/* Canvas background */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
 
@@ -309,13 +325,23 @@ export default function App() {
             ✏️ &nbsp; Jogar
           </button>
 
-          <button
-            className="btn-menu w-full py-3 text-sm cursor-pointer"
-            style={{ borderRadius: '10px' }}
-            onClick={() => setMenuOpen(v => !v)}
-          >
-            📋 &nbsp; Menu
-          </button>
+          <div style={{ display: 'flex', gap: 10, width: '100%', justifyContent: 'flex-end' }}>
+            <button
+              className="btn-menu py-3 text-sm cursor-pointer"
+              style={{ borderRadius: '10px', flex: 1 }}
+              onClick={() => setMenuOpen(v => !v)}
+            >
+              📋 &nbsp; Menu
+            </button>
+
+            <button
+              className="btn-menu py-3 text-sm cursor-pointer"
+              style={{ borderRadius: '10px', flex: 1 }}
+              onClick={() => navigateTo('sobre')}
+            >
+              📖 &nbsp; Sobre
+            </button>
+          </div>
         </div>
 
         {/* Menu dropdown */}

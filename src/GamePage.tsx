@@ -321,9 +321,7 @@ export default function GamePage({ onBack }: GamePageProps) {
       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', backgroundImage: 'radial-gradient(circle,rgba(144,200,232,.2) 1px,transparent 1px)', backgroundSize: '28px 28px' }} />
 
       {/* LEFT — Game */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 16px', gap: 14, position: 'relative', minWidth: 0 }}>
-        <button onClick={onBack} style={{ position: 'absolute', top: 16, left: 16, fontFamily: 'Cinzel,serif', fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase', padding: '8px 16px', color: '#0d5a7a', background: 'rgba(255,255,255,.75)', border: '1px solid rgba(91,200,245,.5)', borderRadius: 8, backdropFilter: 'blur(6px)', cursor: 'pointer' }}>← Voltar</button>
-
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '80px 16px 24px', gap: 14, position: 'relative', minWidth: 0 }}>
         <p style={{ fontFamily: 'Cinzel,serif', fontSize: 11, letterSpacing: '0.3em', textTransform: 'uppercase', color: 'rgba(13,90,122,.5)' }}>Nível 1</p>
 
         <div style={{ borderRadius: 10, overflow: 'hidden', border: '3px solid #0d4a6e', boxShadow: '0 8px 40px rgba(13,74,110,.35), 0 0 0 1px rgba(91,200,245,.3)' }}>
@@ -350,7 +348,7 @@ export default function GamePage({ onBack }: GamePageProps) {
       <div style={{ width: 1, background: 'rgba(91,200,245,.3)', margin: '24px 0', flexShrink: 0 }} />
 
       {/* RIGHT — Commands */}
-      <div style={{ width: 340, flexShrink: 0, padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ width: 340, flexShrink: 0, padding: '80px 20px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         <p style={{ fontFamily: 'Cinzel,serif', fontSize: 11, letterSpacing: '0.3em', textTransform: 'uppercase', color: 'rgba(13,90,122,.5)', textAlign: 'center' }}>Comandos</p>
 
         {/* Palette */}
