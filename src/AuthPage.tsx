@@ -3,9 +3,10 @@ import { useState, useRef, useEffect } from 'react'
 interface AuthPageProps {
   initialTab?: 'login' | 'cadastro'
   onBack: () => void
+  darkMode: boolean
 }
 
-export default function AuthPage({ initialTab = 'login', onBack }: AuthPageProps) {
+export default function AuthPage({ initialTab = 'login', darkMode }: AuthPageProps) {
   const [tab, setTab] = useState<'login' | 'cadastro'>(initialTab)
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
@@ -43,9 +44,9 @@ export default function AuthPage({ initialTab = 'login', onBack }: AuthPageProps
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height)
-      bg.addColorStop(0, '#edf7ff')
-      bg.addColorStop(0.5, '#f5fcff')
-      bg.addColorStop(1, '#e8f8f0')
+      bg.addColorStop(0, darkMode ? '#071a29' : '#edf7ff')
+      bg.addColorStop(0.5, darkMode ? '#0b2434' : '#f5fcff')
+      bg.addColorStop(1, darkMode ? '#0d2d2b' : '#e8f8f0')
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
@@ -62,13 +63,13 @@ export default function AuthPage({ initialTab = 'login', onBack }: AuthPageProps
       ctx.globalAlpha = 1
 
       const c1 = ctx.createRadialGradient(0, 0, 0, 0, 0, canvas.width * 0.5)
-      c1.addColorStop(0, 'rgba(180, 225, 255, 0.38)')
+      c1.addColorStop(0, darkMode ? 'rgba(25,125,180,.2)' : 'rgba(180, 225, 255, 0.38)')
       c1.addColorStop(1, 'transparent')
       ctx.fillStyle = c1
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
       const c2 = ctx.createRadialGradient(canvas.width, canvas.height, 0, canvas.width, canvas.height, canvas.width * 0.5)
-      c2.addColorStop(0, 'rgba(160, 240, 200, 0.3)')
+      c2.addColorStop(0, darkMode ? 'rgba(30,160,115,.17)' : 'rgba(160, 240, 200, 0.3)')
       c2.addColorStop(1, 'transparent')
       ctx.fillStyle = c2
       ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -80,7 +81,7 @@ export default function AuthPage({ initialTab = 'login', onBack }: AuthPageProps
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
     }
-  }, [])
+  }, [darkMode])
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
@@ -109,7 +110,7 @@ export default function AuthPage({ initialTab = 'login', onBack }: AuthPageProps
   }
 
   return (
-    <div className="relative w-full min-h-screen overflow-hidden" style={{ backgroundColor: '#edf7ff', paddingTop: 56 }}>
+    <div className="auth-page relative w-full min-h-screen overflow-hidden" style={{ backgroundColor: darkMode ? '#071a29' : '#edf7ff', paddingTop: 56 }}>
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
 
       {/* Notebook lines */}
@@ -134,7 +135,7 @@ export default function AuthPage({ initialTab = 'login', onBack }: AuthPageProps
           }}
         >
           {/* Card */}
-          <div style={{
+          <div className="auth-card" style={{
             background: 'rgba(245, 252, 255, 0.88)',
             backdropFilter: 'blur(18px)',
             border: '1px solid rgba(91,200,245,0.3)',
@@ -175,7 +176,7 @@ export default function AuthPage({ initialTab = 'login', onBack }: AuthPageProps
             </div>
 
             {/* Form body */}
-            <div style={{ padding: '32px 36px 36px' }}>
+            <div className="auth-card-body" style={{ padding: '32px 36px 36px' }}>
 
               {/* Header text */}
               <div style={{ textAlign: 'center', marginBottom: 28 }}>

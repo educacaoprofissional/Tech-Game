@@ -4,11 +4,13 @@ interface HeaderProps {
   onCadastro?: () => void
   showBack?: boolean
   onBack?: () => void
+  darkMode: boolean
+  onToggleTheme: () => void
 }
 
-export default function Header({ onHome, onLogin, onCadastro, showBack, onBack }: HeaderProps) {
+export default function Header({ onHome, onLogin, onCadastro, showBack, onBack, darkMode, onToggleTheme }: HeaderProps) {
   return (
-    <header style={{
+    <header className="site-header" style={{
       position: 'fixed',
       top: 0, left: 0, right: 0,
       zIndex: 100,
@@ -17,7 +19,7 @@ export default function Header({ onHome, onLogin, onCadastro, showBack, onBack }
       alignItems: 'center',
       justifyContent: 'space-between',
       padding: '0 24px',
-      background: 'rgba(237, 247, 255, 0.82)',
+      background: darkMode ? 'rgba(8, 25, 38, 0.9)' : 'rgba(237, 247, 255, 0.82)',
       backdropFilter: 'blur(14px)',
       borderBottom: '1px solid rgba(91, 200, 245, 0.25)',
       boxShadow: '0 2px 16px rgba(13, 90, 122, 0.08)',
@@ -25,7 +27,7 @@ export default function Header({ onHome, onLogin, onCadastro, showBack, onBack }
 
       {/* Left — Home or Back */}
       {showBack ? (
-        <button
+        <button className="header-nav-button"
           onClick={onBack ?? onHome}
           style={{
             display: 'flex', alignItems: 'center', gap: 8,
@@ -48,7 +50,7 @@ export default function Header({ onHome, onLogin, onCadastro, showBack, onBack }
           </span>
         </button>
       ) : (
-        <button
+        <button className="header-nav-button"
           onClick={onHome}
           style={{
             display: 'flex', alignItems: 'center', gap: 8,
@@ -73,7 +75,7 @@ export default function Header({ onHome, onLogin, onCadastro, showBack, onBack }
       )}
 
       {/* Center — Logo mark */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}>
+      <div className="header-logo" style={{ display: 'flex', alignItems: 'center', gap: 6, position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}>
         <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
           <circle cx="4" cy="4" r="3" fill="rgba(46,180,138,0.6)" />
         </svg>
@@ -89,9 +91,11 @@ export default function Header({ onHome, onLogin, onCadastro, showBack, onBack }
       </div>
 
       {/* Right — Auth buttons (hidden on auth page) */}
+      <div className="header-actions" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
       {!showBack && (
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <>
           <button
+            className="header-auth-button"
             onClick={onLogin}
             style={{
               fontFamily: 'Cinzel, serif', fontSize: 11, fontWeight: 600,
@@ -117,6 +121,7 @@ export default function Header({ onHome, onLogin, onCadastro, showBack, onBack }
           </button>
 
           <button
+            className="header-auth-button header-signup-button"
             onClick={onCadastro}
             style={{
               fontFamily: 'Cinzel, serif', fontSize: 11, fontWeight: 700,
@@ -141,11 +146,26 @@ export default function Header({ onHome, onLogin, onCadastro, showBack, onBack }
           >
             Cadastro
           </button>
-        </div>
+        </>
       )}
-
-      {/* Spacer when back button shown to keep logo centered */}
-      {showBack && <div style={{ width: 100 }} />}
+        <button
+          className="theme-toggle"
+          onClick={onToggleTheme}
+          aria-label={darkMode ? 'Ativar modo claro' : 'Ativar modo escuro'}
+          title={darkMode ? 'Modo claro' : 'Modo escuro'}
+        >
+          {darkMode ? (
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+              <path d="M20.5 15.4A8.5 8.5 0 0 1 8.6 3.5 8.5 8.5 0 1 0 20.5 15.4Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/>
+            </svg>
+          )}
+        </button>
+      </div>
     </header>
   )
 }

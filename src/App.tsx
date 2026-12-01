@@ -54,8 +54,11 @@ function useFloatingIcons(count: number): FloatingIcon[] {
 
 export default function App() {
   const icons = useFloatingIcons(24)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [visible, setVisible] = useState(false)
+  const [darkMode, setDarkMode] = useState(() => {
+    const saved = localStorage.getItem('quiz-theme')
+    return saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
+  })
   const [page, setPage] = useState<'home' | 'game' | 'login' | 'cadastro' | 'sobre'>('home')
   const [hiding, setHiding] = useState(false)
   const [pageKey, setPageKey] = useState(0)
@@ -76,6 +79,11 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode)
+    localStorage.setItem('quiz-theme', darkMode ? 'dark' : 'light')
+  }, [darkMode])
+
+  useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
@@ -94,15 +102,15 @@ export default function App() {
 
       // Soft pastel background
       const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height)
-      bg.addColorStop(0, '#edf7ff')
-      bg.addColorStop(0.4, '#f5fcff')
-      bg.addColorStop(0.75, '#f0fbf5')
-      bg.addColorStop(1, '#e8f8f0')
+      bg.addColorStop(0, darkMode ? '#071a29' : '#edf7ff')
+      bg.addColorStop(0.4, darkMode ? '#0b2434' : '#f5fcff')
+      bg.addColorStop(0.75, darkMode ? '#0d2d2b' : '#f0fbf5')
+      bg.addColorStop(1, darkMode ? '#081f24' : '#e8f8f0')
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
       // Subtle dot grid (notebook paper feel)
-      ctx.globalAlpha = 0.18
+      ctx.globalAlpha = darkMode ? 0.12 : 0.18
       const dotSpacing = 32
       for (let x = dotSpacing; x < canvas.width; x += dotSpacing) {
         for (let y = dotSpacing; y < canvas.height; y += dotSpacing) {
@@ -116,21 +124,21 @@ export default function App() {
 
       // Soft blue circle top-left
       const c1 = ctx.createRadialGradient(0, 0, 0, 0, 0, canvas.width * 0.5)
-      c1.addColorStop(0, 'rgba(180, 225, 255, 0.45)')
+      c1.addColorStop(0, darkMode ? 'rgba(25, 125, 180, 0.22)' : 'rgba(180, 225, 255, 0.45)')
       c1.addColorStop(1, 'transparent')
       ctx.fillStyle = c1
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
       // Soft green circle bottom-right
       const c2 = ctx.createRadialGradient(canvas.width, canvas.height, 0, canvas.width, canvas.height, canvas.width * 0.55)
-      c2.addColorStop(0, 'rgba(160, 240, 200, 0.38)')
+      c2.addColorStop(0, darkMode ? 'rgba(30, 160, 115, 0.2)' : 'rgba(160, 240, 200, 0.38)')
       c2.addColorStop(1, 'transparent')
       ctx.fillStyle = c2
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
       // Warm center glow
       const center = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.45, 0, canvas.width * 0.5, canvas.height * 0.45, canvas.width * 0.4)
-      center.addColorStop(0, 'rgba(255,255,255,0.65)')
+      center.addColorStop(0, darkMode ? 'rgba(40,100,120,.12)' : 'rgba(255,255,255,0.65)')
       center.addColorStop(1, 'transparent')
       ctx.fillStyle = center
       ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -143,7 +151,7 @@ export default function App() {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
     }
-  }, [])
+  }, [darkMode])
 
   return (
     <div
@@ -163,17 +171,19 @@ export default function App() {
       onCadastro={() => navigateTo('cadastro')}
       showBack={page === 'login' || page === 'cadastro' || page === 'sobre'}
       onBack={() => navigateTo('home')}
+      darkMode={darkMode}
+      onToggleTheme={() => setDarkMode(value => !value)}
     />
     {page === 'game' ? (
       <GamePage onBack={() => navigateTo('home')} />
     ) : page === 'login' ? (
-      <AuthPage initialTab="login" onBack={() => navigateTo('home')} />
+      <AuthPage initialTab="login" onBack={() => navigateTo('home')} darkMode={darkMode} />
     ) : page === 'cadastro' ? (
-      <AuthPage initialTab="cadastro" onBack={() => navigateTo('home')} />
+      <AuthPage initialTab="cadastro" onBack={() => navigateTo('home')} darkMode={darkMode} />
     ) : page === 'sobre' ? (
-      <SobrePage onBack={() => navigateTo('home')} />
+      <SobrePage onBack={() => navigateTo('home')} darkMode={darkMode} />
     ) : (
-    <div className="relative w-full min-h-screen overflow-hidden" style={{ backgroundColor: '#edf7ff', paddingTop: 56 }}>
+    <div className="home-page relative w-full min-h-screen overflow-hidden" style={{ backgroundColor: darkMode ? '#071a29' : '#edf7ff', paddingTop: 56 }}>
       {/* Canvas background */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
 
@@ -325,76 +335,16 @@ export default function App() {
             ✏️ &nbsp; Jogar
           </button>
 
-          <div style={{ display: 'flex', gap: 10, width: '100%', justifyContent: 'flex-end' }}>
+          <div style={{ display: 'flex', gap: 10, width: '100%' }}>
             <button
               className="btn-menu py-3 text-sm cursor-pointer"
-              style={{ borderRadius: '10px', flex: 1 }}
-              onClick={() => setMenuOpen(v => !v)}
-            >
-              📋 &nbsp; Menu
-            </button>
-
-            <button
-              className="btn-menu py-3 text-sm cursor-pointer"
-              style={{ borderRadius: '10px', flex: 1 }}
+              style={{ borderRadius: '10px', width: '100%' }}
               onClick={() => navigateTo('sobre')}
             >
               📖 &nbsp; Sobre
             </button>
           </div>
         </div>
-
-        {/* Menu dropdown */}
-        {menuOpen && (
-          <div
-            className="mt-4 w-full max-w-xs border"
-            style={{
-              background: 'rgba(245, 252, 255, 0.97)',
-              borderColor: 'rgba(91,200,245,0.35)',
-              borderRadius: '10px',
-              backdropFilter: 'blur(12px)',
-              animation: 'rise 0.25s ease-out forwards',
-              boxShadow: '0 8px 32px rgba(91,180,240,0.12)',
-            }}
-          >
-            {[
-              { label: 'Continuar Jogo', emoji: '▶️' },
-              { label: 'Nova Partida',   emoji: '🆕' },
-              { label: 'Configurações',  emoji: '⚙️' },
-              { label: 'Créditos',       emoji: '🏆' },
-              { label: 'Sair',           emoji: '🚪' },
-            ].map(({ label, emoji }, i, arr) => (
-              <button
-                key={label}
-                className="font-cinzel w-full text-left px-6 py-3 text-xs tracking-widest uppercase transition-all duration-150 cursor-pointer block"
-                style={{
-                  color: 'rgba(13, 74, 110, 0.75)',
-                  borderBottom: i < arr.length - 1 ? '1px solid rgba(91,200,245,0.13)' : 'none',
-                  background: 'transparent',
-                  border: i < arr.length - 1 ? undefined : 'none',
-                  borderTop: 'none',
-                  borderLeft: 'none',
-                  borderRight: 'none',
-                }}
-                onMouseEnter={e => {
-                  const el = e.currentTarget
-                  el.style.color = '#1a8c5e'
-                  el.style.paddingLeft = '2rem'
-                  el.style.background = 'rgba(46,204,138,0.07)'
-                }}
-                onMouseLeave={e => {
-                  const el = e.currentTarget
-                  el.style.color = 'rgba(13, 74, 110, 0.75)'
-                  el.style.paddingLeft = '1.5rem'
-                  el.style.background = 'transparent'
-                }}
-                onClick={() => alert(`Selecionado: ${label}`)}
-              >
-                {emoji} &nbsp; {label}
-              </button>
-            ))}
-          </div>
-        )}
 
         {/* Footer */}
         <p

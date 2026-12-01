@@ -1,41 +1,51 @@
 import { useRef, useEffect, useState } from 'react'
+import tecnologiaEducacao from './assets/tecnologia-educacao.jpg'
 
 interface SobrePageProps {
   onBack: () => void
+  darkMode: boolean
 }
 
 const SECTIONS = [
   {
-    title: 'O que é o Quiz Educacional?',
-    emoji: '📚',
-    text: 'O Quiz Educacional é uma plataforma interativa criada para tornar o aprendizado mais dinâmico, divertido e eficiente. Por meio de quizzes temáticos, desafios e jogos educativos, estudantes podem testar e ampliar seus conhecimentos em diversas áreas do saber — do ensino fundamental ao preparatório para vestibulares.',
-    image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=640&h=360&fit=crop&auto=format',
-    imageAlt: 'Estudante lendo livros em biblioteca',
+    title: 'Sobre o nosso projeto',
+    emoji: '⌨',
+    text: 'Este projeto apresenta um jogo educacional para o ensino de lógica de programação aos alunos e professores da Escola Luiz Gonzaga de Camargo Fleury. O site transforma os primeiros conceitos de algoritmos em desafios visuais, acessíveis e interativos, aproximando os estudantes da área de desenvolvimento de sistemas.',
+    image: tecnologiaEducacao,
+    imageAlt: 'Estudantes desenvolvendo um projeto de tecnologia em laboratório',
     flip: false,
   },
   {
-    title: 'Como funciona o jogo?',
-    emoji: '🎮',
-    text: 'Nossa mecânica de jogo 2D inspirada em plataformers clássicos coloca o jogador no controle de um personagem que precisa completar fases usando blocos de comandos lógicos. O aluno monta um programa com ações como "Andar Frente", "Pular" e "Andar Trás", aprendendo lógica de programação enquanto avança pelas fases. Uma forma divertida de desenvolver o raciocínio computacional!',
-    image: 'https://images.unsplash.com/photo-1560185127-6ed189bf02f4?w=640&h=360&fit=crop&auto=format',
-    imageAlt: 'Programação lógica com blocos coloridos',
+    title: 'O desafio da aprendizagem',
+    emoji: '01',
+    text: 'Disciplinas de programação, lógica e matemática representam uma barreira importante para muitos estudantes de Computação. Estudos como o de Hoed, Ladeira e Leite (2018), publicado no Journal of the Brazilian Computer Society, e pesquisas apresentadas no EDUCOMP 2023 relacionam essas dificuldades ao desinteresse, ao baixo desempenho e à evasão. Por isso, novas formas de aprender precisam ser mais claras, práticas e motivadoras.',
+    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=960&h=540&fit=crop&auto=format',
+    imageAlt: 'Placa de circuito eletrônico representando tecnologia e computação',
     flip: true,
   },
   {
-    title: 'Para quem é feito?',
-    emoji: '🎓',
-    text: 'O Quiz Educacional foi desenvolvido para estudantes do ensino fundamental e médio, professores que buscam ferramentas inovadoras de avaliação, e também para adultos que desejam revisar conteúdos de forma leve e envolvente. A plataforma é acessível, responsiva e pensada para funcionar em qualquer dispositivo.',
-    image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=640&h=360&fit=crop&auto=format',
-    imageAlt: 'Sala de aula com alunos estudando',
+    title: 'Como o site ensina',
+    emoji: '</>',
+    text: 'Em dez fases progressivas, o jogador organiza blocos de comando para conduzir um robô por circuitos, superar lacunas, coletar dados e ativar terminais. Cada puzzle exercita sequenciamento, decomposição de problemas, identificação de padrões e depuração. Um mentor virtual oferece dicas sem entregar a resposta, respeitando o ritmo de cada estudante.',
+    image: 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=960&h=540&fit=crop&auto=format',
+    imageAlt: 'Código de programação exibido em um monitor',
     flip: false,
+  },
+  {
+    title: 'Impacto que buscamos',
+    emoji: '{}',
+    text: 'Nossa meta é despertar o interesse pela tecnologia e fortalecer o raciocínio lógico, a resolução de problemas e o pensamento computacional. A experiência também ajuda o aluno a conhecer melhor a área antes de escolher um curso técnico ou superior, preparando-o para futuros desafios acadêmicos e profissionais.',
+    image: 'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?w=960&h=540&fit=crop&auto=format',
+    imageAlt: 'Notebook com ambiente de desenvolvimento de software',
+    flip: true,
   },
   {
     title: 'Nossa equipe',
-    emoji: '🏆',
-    text: 'O projeto foi idealizado e desenvolvido por Ash, Mateus, Vinicius e Aléxia — estudantes apaixonados por tecnologia e educação. Acreditamos que aprender deve ser uma experiência prazerosa, e trabalhamos para criar um ambiente onde o conhecimento e a diversão caminhem juntos. Cada detalhe da plataforma foi pensado para engajar e motivar o estudante.',
-    image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=640&h=360&fit=crop&auto=format',
-    imageAlt: 'Equipe de jovens colaborando em projeto',
-    flip: true,
+    emoji: '•••',
+    text: 'O projeto foi idealizado e desenvolvido por Ash, Mateus, Vinicius e Aléxia, unindo educação, tecnologia e design de experiências. Cada parte do site foi pensada para acolher quem está começando e mostrar que programar é, acima de tudo, aprender a construir soluções passo a passo.',
+    image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=960&h=540&fit=crop&auto=format',
+    imageAlt: 'Equipe de tecnologia colaborando em torno de computadores',
+    flip: false,
   },
 ]
 
@@ -57,6 +67,7 @@ function SectionCard({ section, index }: { section: typeof SECTIONS[0], index: n
   return (
     <div
       ref={ref}
+      className="about-section"
       style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
@@ -129,7 +140,7 @@ function SectionCard({ section, index }: { section: typeof SECTIONS[0], index: n
   )
 }
 
-export default function SobrePage({ onBack }: SobrePageProps) {
+export default function SobrePage({ onBack, darkMode }: SobrePageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [heroVisible, setHeroVisible] = useState(false)
 
@@ -154,9 +165,9 @@ export default function SobrePage({ onBack }: SobrePageProps) {
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height)
-      bg.addColorStop(0, '#edf7ff')
-      bg.addColorStop(0.5, '#f5fcff')
-      bg.addColorStop(1, '#e8f8f0')
+      bg.addColorStop(0, darkMode ? '#071a29' : '#edf7ff')
+      bg.addColorStop(0.5, darkMode ? '#0b2434' : '#f5fcff')
+      bg.addColorStop(1, darkMode ? '#0d2d2b' : '#e8f8f0')
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
@@ -173,7 +184,7 @@ export default function SobrePage({ onBack }: SobrePageProps) {
       ctx.globalAlpha = 1
 
       const c1 = ctx.createRadialGradient(0, 0, 0, 0, 0, canvas.width * 0.5)
-      c1.addColorStop(0, 'rgba(180, 225, 255, 0.35)')
+      c1.addColorStop(0, darkMode ? 'rgba(25,125,180,.2)' : 'rgba(180, 225, 255, 0.35)')
       c1.addColorStop(1, 'transparent')
       ctx.fillStyle = c1
       ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -185,10 +196,10 @@ export default function SobrePage({ onBack }: SobrePageProps) {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
     }
-  }, [])
+  }, [darkMode])
 
   return (
-    <div className="relative w-full min-h-screen overflow-hidden" style={{ backgroundColor: '#edf7ff', paddingTop: 56 }}>
+    <div className="about-page relative w-full min-h-screen overflow-hidden" style={{ backgroundColor: darkMode ? '#071a29' : '#edf7ff', paddingTop: 56 }}>
       <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full"
@@ -206,7 +217,7 @@ export default function SobrePage({ onBack }: SobrePageProps) {
         ))}
       </div>
 
-      <div className="relative z-10" style={{ maxWidth: 980, margin: '0 auto', padding: '60px 28px 80px' }}>
+      <div className="about-content relative z-10" style={{ maxWidth: 980, margin: '0 auto', padding: '60px 28px 80px' }}>
 
         {/* Hero */}
         <div
@@ -218,7 +229,7 @@ export default function SobrePage({ onBack }: SobrePageProps) {
             transition: 'opacity 0.7s ease, transform 0.7s ease',
           }}
         >
-          <div style={{ fontSize: 52, marginBottom: 16 }}>🏫</div>
+          <div style={{ fontFamily: 'Cinzel, serif', fontSize: 15, letterSpacing: '.32em', color: '#2a9d78', marginBottom: 16 }}>EDUCAÇÃO + TECNOLOGIA</div>
           <h1 style={{
             fontFamily: 'Cinzel, serif',
             fontSize: 'clamp(2rem, 6vw, 3.5rem)',
@@ -228,7 +239,7 @@ export default function SobrePage({ onBack }: SobrePageProps) {
             margin: '0 0 16px',
             lineHeight: 1.15,
           }}>
-            Sobre o Quiz Educacional
+            Sobre o projeto
           </h1>
           <div style={{
             display: 'flex', alignItems: 'center', gap: 12,
@@ -250,7 +261,7 @@ export default function SobrePage({ onBack }: SobrePageProps) {
             margin: '0 auto',
             lineHeight: 1.7,
           }}>
-            Aprendizado dinâmico, divertido e acessível para todos os estudantes.
+            Uma experiência interativa para transformar os primeiros passos na programação em descobertas.
           </p>
         </div>
 
@@ -273,10 +284,10 @@ export default function SobrePage({ onBack }: SobrePageProps) {
           boxShadow: '0 8px 32px rgba(13,90,122,0.08)',
         }}>
           {[
-            { value: '4', label: 'Desenvolvedores', emoji: '👩‍💻' },
-            { value: '10+', label: 'Fases no jogo', emoji: '🎮' },
-            { value: '100%', label: 'Gratuito', emoji: '🆓' },
-            { value: '∞', label: 'Conhecimento', emoji: '📖' },
+            { value: '4', label: 'Desenvolvedores', emoji: '</>' },
+            { value: '10', label: 'Fases progressivas', emoji: '01' },
+            { value: '100%', label: 'Educacional', emoji: '{}' },
+            { value: '∞', label: 'Possibilidades', emoji: '++' },
           ].map(stat => (
             <div key={stat.label} style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 24, marginBottom: 4 }}>{stat.emoji}</div>
@@ -312,7 +323,7 @@ export default function SobrePage({ onBack }: SobrePageProps) {
             color: 'rgba(13,80,110,0.55)',
             marginBottom: 24,
           }}>
-            Pronto para começar sua jornada de aprendizado?
+            Pronto para começar sua jornada na lógica de programação?
           </p>
           <button
             onClick={onBack}
@@ -342,7 +353,7 @@ export default function SobrePage({ onBack }: SobrePageProps) {
               el.style.transform = 'none'
             }}
           >
-            ✏️ &nbsp; Jogar agora
+            Voltar ao início
           </button>
         </div>
 
