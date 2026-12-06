@@ -1,3 +1,6 @@
+import { onAuthStateChanged, signOut } from 'firebase/auth'
+import type { User } from 'firebase/auth'
+import { auth } from './firebase'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import GamePage from './GamePage'
 import AuthPage from './AuthPage'
@@ -53,6 +56,31 @@ function useFloatingIcons(count: number): FloatingIcon[] {
 }
 
 export default function App() {
+  const [usuario, setUsuario] = useState<User | null>(null)
+  const [authReady, setAuthReady] = useState(false)
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, user => {
+      setUsuario(user)
+      setAuthReady(true)
+    })
+  }, [])
+
+  const entrar = () => {
+    setUsuario(auth.currentUser)
+    setPage('game')
+  }
+
+  const sair = async () => {
+    try {
+      await signOut(auth)
+      setUsuario(null)
+      setPage('home')
+    } catch {
+      alert('Nao foi possivel sair.')
+    }
+  }
+
   const icons = useFloatingIcons(24)
   const [visible, setVisible] = useState(false)
   const [darkMode, setDarkMode] = useState(() => {
@@ -67,7 +95,7 @@ export default function App() {
   const navigateTo = useCallback((target: 'home' | 'game' | 'login' | 'cadastro' | 'sobre') => {
     setHiding(true)
     setTimeout(() => {
-      setPage(target)
+      setPage(target === 'game' && !auth.currentUser ? 'login' : target)
       setPageKey(k => k + 1)
       setHiding(false)
     }, 360)
@@ -165,7 +193,7 @@ export default function App() {
         animation: hiding ? 'none' : 'pageEnter 0.45s cubic-bezier(0.22,1,0.36,1)',
       }}
     >
-    <Header
+    <Header usuario={usuario} onLogout={sair}
       onHome={() => navigateTo('home')}
       onLogin={() => navigateTo('login')}
       onCadastro={() => navigateTo('cadastro')}
@@ -175,11 +203,20 @@ export default function App() {
       onToggleTheme={() => setDarkMode(value => !value)}
     />
     {page === 'game' ? (
-      <GamePage onBack={() => navigateTo('home')} />
+      !authReady ? (
+          <p style={{padding: 80}}>Verificando acesso...</p>
+        ) : usuario ? (
+          <GamePage onBack={() => navigateTo('home')} />
+        ) : (
+          <AuthPage initialTab="login"
+            onSuccess={entrar}
+            onBack={() => navigateTo('home')}
+            darkMode={darkMode} />
+        )
     ) : page === 'login' ? (
-      <AuthPage initialTab="login" onBack={() => navigateTo('home')} darkMode={darkMode} />
+      <AuthPage onSuccess={entrar} initialTab="login" onBack={() => navigateTo('home')} darkMode={darkMode} />
     ) : page === 'cadastro' ? (
-      <AuthPage initialTab="cadastro" onBack={() => navigateTo('home')} darkMode={darkMode} />
+      <AuthPage onSuccess={entrar} initialTab="cadastro" onBack={() => navigateTo('home')} darkMode={darkMode} />
     ) : page === 'sobre' ? (
       <SobrePage onBack={() => navigateTo('home')} darkMode={darkMode} />
     ) : (

@@ -1,12 +1,20 @@
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  updateProfile
+} from 'firebase/auth'
+import { auth } from './firebase'
 import { useState, useRef, useEffect } from 'react'
 
 interface AuthPageProps {
   initialTab?: 'login' | 'cadastro'
   onBack: () => void
+  onSuccess: () => void
   darkMode: boolean
 }
 
-export default function AuthPage({ initialTab = 'login', darkMode }: AuthPageProps) {
+export default function AuthPage({ initialTab = 'login', darkMode, onSuccess }: AuthPageProps) {
   const [tab, setTab] = useState<'login' | 'cadastro'>(initialTab)
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
@@ -82,6 +90,90 @@ export default function AuthPage({ initialTab = 'login', darkMode }: AuthPagePro
       window.removeEventListener('resize', resize)
     }
   }, [darkMode])
+
+
+  const [loading, setLoading] = useState(false)
+  const [mensagem, setMensagem] = useState('')
+
+  const autenticar = async () => {
+    if (loading) return
+
+    if (!email.trim() || !senha) {
+      setMensagem('Preencha o e-mail e a senha.')
+      return
+    }
+
+    if (tab === 'cadastro' &&
+        (!nome.trim() || senha.length < 8)) {
+      setMensagem('Informe seu nome e uma senha de pelo menos 8 caracteres.')
+      return
+    }
+
+    setLoading(true)
+    setMensagem('')
+
+    try {
+      if (tab === 'cadastro') {
+        const conta = await createUserWithEmailAndPassword(
+          auth, email.trim(), senha
+        )
+        await updateProfile(conta.user, {
+          displayName: nome.trim()
+        })
+      } else {
+        await signInWithEmailAndPassword(
+          auth, email.trim(), senha
+        )
+      }
+
+      onSuccess()
+    } catch (error) {
+      console.error('TECH-GAME - Erro:', error)
+      const code = (error as { code?: string }).code
+
+      const mensagens: Record<string, string> = {
+        'auth/email-already-in-use': 'Não foi possível criar a conta. Tente fazer login.',
+        'auth/invalid-email': 'Informe um e-mail válido.',
+        'auth/weak-password': 'Escolha uma senha mais forte.',
+        'auth/invalid-credential': 'E-mail ou senha incorretos.',
+        'auth/wrong-password': 'E-mail ou senha incorretos.',
+        'auth/user-not-found': 'E-mail ou senha incorretos.',
+        'auth/too-many-requests': 'Muitas tentativas. Tente novamente mais tarde.',
+        'auth/network-request-failed': 'Verifique sua conexão com a internet.'
+      }
+
+      setMensagem(
+        mensagens[code || ''] ||
+        'Não foi possível concluir a autenticação.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const recuperarSenha = async () => {
+    if (loading) return
+
+    if (!email.trim()) {
+      setMensagem('Digite seu e-mail para recuperar a senha.')
+      return
+    }
+
+    setLoading(true)
+
+    try {
+      await sendPasswordResetEmail(auth, email.trim())
+      setMensagem('Se a conta existir, você receberá um e-mail de recuperação.')
+    } catch (error) {
+      console.error('TECH-GAME - Erro:', error)
+      const code = (error as { code?: string }).code
+      setMensagem(code === 'auth/user-not-found'
+        ? 'Se a conta existir, você receberá um e-mail de recuperação.'
+        : 'Não foi possível solicitar a recuperação. Confira o e-mail e tente novamente.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
@@ -308,16 +400,26 @@ export default function AuthPage({ initialTab = 'login', darkMode }: AuthPagePro
                         color: 'rgba(46,180,138,0.8)',
                         textDecoration: 'underline', textDecorationStyle: 'dotted',
                       }}
-                      onClick={() => alert('Recuperação de senha em breve!')}
+                      onClick={recuperarSenha} disabled={loading}
                     >
                       Esqueci minha senha
                     </button>
                   </div>
                 )}
 
-                {/* Submit button */}
+                {mensagem && (
+      <p role="status" style={{
+        color: '#0d5a7a',
+        background: '#e5f3ff',
+        padding: 12,
+        borderRadius: 8,
+        textAlign: 'center'
+      }}>{mensagem}</p>
+    )}
+
+    {/* Submit button */}
                 <button
-                  onClick={() => alert(tab === 'login' ? `Login: ${email}` : `Cadastro: ${nome} / ${email}`)}
+                  onClick={autenticar} disabled={loading}
                   style={{
                     width: '100%',
                     padding: '14px 0',
@@ -356,7 +458,7 @@ export default function AuthPage({ initialTab = 'login', darkMode }: AuthPagePro
                       : '0 4px 18px rgba(46,204,138,0.35)'
                   }}
                 >
-                  {tab === 'login' ? '🔑  Entrar' : '✏️  Criar Conta'}
+                  {loading ? 'Aguarde...' : tab === 'login' ? '🔑  Entrar' : '✏️  Criar Conta'}
                 </button>
 
                 {/* Switch tab hint */}

@@ -1,4 +1,8 @@
+import type { User } from 'firebase/auth'
+
 interface HeaderProps {
+  usuario?: User | null
+  onLogout?: () => void
   onHome: () => void
   onLogin?: () => void
   onCadastro?: () => void
@@ -8,7 +12,7 @@ interface HeaderProps {
   onToggleTheme: () => void
 }
 
-export default function Header({ onHome, onLogin, onCadastro, showBack, onBack, darkMode, onToggleTheme }: HeaderProps) {
+export default function Header({ usuario, onLogout, onHome, onLogin, onCadastro, showBack, onBack, darkMode, onToggleTheme }: HeaderProps) {
   return (
     <header className="site-header" style={{
       position: 'fixed',
@@ -92,7 +96,37 @@ export default function Header({ onHome, onLogin, onCadastro, showBack, onBack, 
 
       {/* Right — Auth buttons (hidden on auth page) */}
       <div className="header-actions" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-      {!showBack && (
+      {usuario && (
+      <>
+        <span style={{
+          fontSize: 12,
+          color: darkMode ? '#ffffff' : '#0d5a7a',
+          maxWidth: 100,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap'
+        }}>
+          {usuario.displayName || 'Jogador'}
+        </span>
+
+        <button
+          className="header-auth-button"
+          onClick={onLogout}
+          style={{
+            background: '#0d5a7a',
+            color: '#fff',
+            border: 'none',
+            borderRadius: 8,
+            padding: '8px 14px',
+            cursor: 'pointer'
+          }}
+        >
+          Sair
+        </button>
+      </>
+    )}
+
+    {!showBack && !usuario && (
         <>
           <button
             className="header-auth-button"
